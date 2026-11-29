@@ -64,7 +64,7 @@ export async function generateMetadata({ params: awaitedParams }) {
 
   // Адрес — по названию из RemOnline (старые ссылки не ломаются), тексты для
   // поисковиков — на языке страницы. meta_title/meta_description товара не
-  // используются: одно поле на все языки перекрыло бы переводы (ADR-0029).
+  // используются: одно поле на все языки перекрыло бы переводы (ADR-0030).
   const path = `product/${slugify(product.title)}-${product.id}`;
   const image = firstImage(product);
   const title = productTitle(product, params.locale);
