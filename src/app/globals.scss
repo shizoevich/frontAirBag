@@ -816,9 +816,39 @@ button.tp-cat-chip__arrow:hover {
   }
 }
 
-/* Способи оплати (Apple Pay / Google Pay / картка) прямо всередині кнопки
-   mono Pay (checkout). Файл src/styles/custom.css ніде не підключений,
-   тому стилі живуть тут. */
+/* Кнопка mono Pay у чекауті та способи оплати (Apple Pay / Google Pay /
+   картка) прямо всередині неї. Файл src/styles/custom.css ніде не
+   підключений, тому стилі живуть тут. */
+
+/* Обгортка — контейнер для @container нижче: кнопка перебудовується за
+   шириною колонки форми, а не екрана. Колонка вузька і на телефоні, і на
+   992–1199 px (col-lg-5). minmax(0, 1fr) не дає вмісту кнопки розтягнути
+   колонку сітки (AD-102). */
+.monopay-btn-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  container-type: inline-size;
+}
+
+.monopay-btn {
+  appearance: none;
+  border: 0;
+  border-radius: 10px;
+  padding: 14px 20px;
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: #0b0b0b;
+  color: #fff;
+  cursor: pointer;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.18);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+}
+
 .monopay-btn--icons {
   display: flex;
   align-items: center;
@@ -856,12 +886,21 @@ button.tp-cat-chip__arrow:hover {
   white-space: nowrap;
 }
 
-@media (max-width: 400px) {
-  .monopay-btn--icons {
-    gap: 6px;
+/* В один рядок кнопка займає ≈338 px (найдовший підпис — українською).
+   Вужча колонка — значки другим рядком під підписом, роздільник прибрано. */
+@container (max-width: 339px) {
+  .monopay-btn {
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 16px;
+  }
+
+  .monopay-btn--divider {
+    display: none;
   }
 
   .monopay-btn--label {
-    font-size: 14px;
+    white-space: normal;
+    text-align: center;
   }
 }

@@ -516,31 +516,19 @@ const OrderCheckoutArea = () => {
                        {/* Pay-now buttons must be at the bottom and only visible for pay_now */}
                        {paymentMethod === "pay_now" && (
                           <div className="mt-4">
-                            <div className="mt-3" style={{ display: 'grid', gap: 10 }}>
+                            {/* minmax(0, 1fr): колонка сетки не растягивается под
+                                неразрывное содержимое кнопки mono Pay (AD-102) */}
+                            <div className="mt-3" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 10 }}>
                               {isCreatingPayment && (
                                 <p className="mb-2">{t('processing')}</p>
                               )}
 
-                              <div style={{ display: 'grid', gap: 10 }}>
+                              {/* Стили кнопки — в globals.scss: при узкой колонке
+                                  значки уходят второй строкой (@container) */}
+                              <div className="monopay-btn-wrap">
                                   <button
                                     type="button"
                                     className="monopay-btn monopay-btn--dark monopay-btn--corners-rounded monopay-btn--pay monopay-btn--with-text"
-                                    style={{
-                                      appearance: 'none',
-                                      border: 0,
-                                      borderRadius: 10,
-                                      padding: '14px 20px',
-                                      width: '100%',
-                                      display: 'flex',
-                                      alignItems: 'center',
-                                      justifyContent: 'center',
-                                      gap: 12,
-                                      background: '#0b0b0b',
-                                      color: '#fff',
-                                      cursor: 'pointer',
-                                      boxShadow: '0 8px 18px rgba(0,0,0,0.18)',
-                                      transition: 'transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease',
-                                    }}
                                     disabled={isCheckoutSubmit || isCreatingPayment}
                                     onClick={async () => {
                                       if (monoPageUrl) {
