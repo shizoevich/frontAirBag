@@ -6,6 +6,7 @@ import ProductDetailsContent from '@/components/product-details/product-details-
 import { getTranslations } from 'next-intl/server';
 import { SITE_URL, buildAlternates, getServerApiBase } from '@/utils/seo';
 import { slugify } from '@/utils/slugify';
+import { productTitle, productDescription } from '@/utils/product-text';
 
 // Extract a usable image URL from a product's `images` field (JSON: array of urls or objects).
 function firstImage(product) {
@@ -61,24 +62,26 @@ export async function generateMetadata({ params: awaitedParams }) {
     return { title: 'Product Not Found' };
   }
 
+  // Адрес — по названию из RemOnline (старые ссылки не ломаются), тексты для
+  // поисковиков — на языке страницы. meta_title/meta_description товара не
+  // используются: одно поле на все языки перекрыло бы переводы (ADR-0030).
   const path = `product/${slugify(product.title)}-${product.id}`;
   const image = firstImage(product);
+  const title = productTitle(product, params.locale);
   const description =
-    product.meta_description ||
-    product.description ||
-    `${product.title} — купить в AirbagAD. Подушки безопасности, ремни, пиропатроны с доставкой по всей Украине.`;
+    productDescription(product, params.locale) || t('default_seo_description', { title });
 
   return {
-    title: product.meta_title || product.title || t('default_seo_title'),
+    title: title || t('default_seo_title'),
     description,
     alternates: buildAlternates(path, params.locale),
     openGraph: {
       type: 'website',
       siteName: 'AirbagAD',
-      title: `${product.title} | AirbagAD`,
+      title: `${title} | AirbagAD`,
       description,
       url: `${SITE_URL}/${params.locale}/${path}`,
-      images: image ? [{ url: image, alt: product.title }] : undefined,
+      images: image ? [{ url: image, alt: title }] : undefined,
     },
   };
 }
@@ -100,12 +103,13 @@ export default async function ProductDetailsPage({ params: awaitedParams }) {
   const path = `product/${slugify(product.title)}-${product.id}`;
   const image = firstImage(product);
   const price = product.price_minor != null ? (product.price_minor / 100).toFixed(2) : undefined;
+  const title = productTitle(product, params.locale);
 
   const productJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Product',
-    name: product.title,
-    description: product.description || product.title,
+    name: title,
+    description: productDescription(product, params.locale) || title,
     image: image || undefined,
     sku: product.code || String(product.id),
     brand: { '@type': 'Brand', name: 'AirbagAD' },
@@ -127,7 +131,7 @@ export default async function ProductDetailsPage({ params: awaitedParams }) {
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Главная', item: `${SITE_URL}/${params.locale}` },
       { '@type': 'ListItem', position: 2, name: 'Магазин', item: `${SITE_URL}/${params.locale}` },
-      { '@type': 'ListItem', position: 3, name: product.title, item: `${SITE_URL}/${params.locale}/${path}` },
+      { '@type': 'ListItem', position: 3, name: title, item: `${SITE_URL}/${params.locale}/${path}` },
     ],
   };
 

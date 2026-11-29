@@ -917,6 +917,7 @@
   },
   "Products": {
     "default_seo_title": "AirBag - Auto Parts",
+    "default_seo_description": "{title} — buy at AirbagAD. Airbags, seat belts and squibs with delivery across Ukraine.",
     "product_details": "Product Details",
     "add_to_cart": "Add to Cart",
     "out_of_stock": "Out of Stock",

@@ -908,6 +908,7 @@
   },
   "Products": {
     "default_seo_title": "AirBag - Автозапчасти",
+    "default_seo_description": "{title} — купить в AirbagAD. Подушки безопасности, ремни, пиропатроны с доставкой по всей Украине.",
     "product_details": "Детали товара",
     "add_to_cart": "Добавить в корзину",
     "out_of_stock": "Нет в наличии",

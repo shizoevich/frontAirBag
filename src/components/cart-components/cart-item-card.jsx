@@ -4,6 +4,7 @@ import { useDispatch } from 'react-redux';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useParams } from 'next/navigation';
+import { productTitle } from '@/utils/product-text';
 // internal
 import { Close } from '@/svg';
 import QuantityInput from '@/components/common/quantity-input';
@@ -23,7 +24,9 @@ const CartItemCard = ({ product }) => {
   const { title, price_minor, orderQuantity = 0, residue } = product || {};
   const productId = getProductId(product);
   const productImage = getProductImage(product);
-  const href = `/${useParams().locale}/product/${slugify(title)}-${productId}`;
+  const { locale } = useParams();
+  const href = `/${locale}/product/${slugify(title)}-${productId}`;
+  const displayTitle = productTitle(product, locale);
 
   const dispatch = useDispatch();
   const t = useTranslations('Cart');
@@ -35,11 +38,11 @@ const CartItemCard = ({ product }) => {
     <li className="tp-cart-card">
       <Link href={href} className="tp-cart-card-thumb">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={productImage} alt={title || 'Product Image'} />
+        <img src={productImage} alt={displayTitle || 'Product Image'} />
       </Link>
 
       <div className="tp-cart-card-body">
-        <Link href={href} className="tp-cart-card-title">{title}</Link>
+        <Link href={href} className="tp-cart-card-title">{displayTitle}</Link>
 
         <span className="tp-cart-card-unit">
           {unitPrice.toFixed(2)}₴
