@@ -4,6 +4,7 @@ import { useDispatch } from "react-redux";
 import Link from "next/link";
 import { useTranslations } from 'next-intl';
 import { useParams } from 'next/navigation';
+import { productTitle } from '@/utils/product-text';
 // internal
 import { Close } from "@/svg";
 import QuantityInput from "@/components/common/quantity-input";
@@ -21,6 +22,7 @@ const CartItem = ({product}) => {
   const dispatch = useDispatch();
   const t = useTranslations('Cart');
   const { locale } = useParams();
+  const displayTitle = productTitle(product, locale);
 
     // handle quantity change (+/- или ручной ввод)
     const handleQuantityChange = (quantity) => {
@@ -40,14 +42,14 @@ const CartItem = ({product}) => {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={productImage}
-            alt={title || 'Product Image'}
+            alt={displayTitle || 'Product Image'}
             style={{ width: '70px', height: '70px', objectFit: 'cover', display: 'block', margin: '0 auto', borderRadius: '8px', background: '#f8f9fa' }}
           />
         </Link>
       </td>
       {/* title */}
       <td className="tp-cart-title">
-        <Link href={`/${locale}/product/${slugify(title)}-${productId}`}>{title}</Link>
+        <Link href={`/${locale}/product/${slugify(title)}-${productId}`}>{displayTitle}</Link>
       </td>
       {/* price */}
       <td className="tp-cart-price">

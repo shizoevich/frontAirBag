@@ -12,12 +12,15 @@ import ProductQuantity from './product-quantity';
 import StockNotification from './stock-notification';
 import { add_cart_product } from '@/redux/features/cartSlice';
 import { handleModalClose } from '@/redux/features/productModalSlice';
+import { productTitle, productDescription } from '@/utils/product-text';
 
 const DetailsWrapper = ({ productItem, handleImageActive, activeImg, detailsBottom = false }) => {
   const t = useTranslations('ProductDetails');
   const locale = useLocale();
   const router = useRouter();
-  const { sku, img, title, imageURLs, category, description, discount, price_minor, status, tags, offerDate, residue = 0 } = productItem || {};
+  const { sku, img, imageURLs, category, discount, price_minor, status, tags, offerDate, residue = 0 } = productItem || {};
+  const title = productTitle(productItem, locale);
+  const description = productDescription(productItem, locale);
   // Определяем доступность товара на основе residue
   const isAvailable = residue > 0;
   const [textMore, setTextMore] = useState(false);

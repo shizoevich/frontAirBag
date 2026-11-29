@@ -5,6 +5,7 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import * as Yup from "yup";
 import { useDispatch, useSelector } from "react-redux";
 import { useRouter, useParams } from "next/navigation";
+import { productTitle } from '@/utils/product-text';
 import { useTranslations } from "next-intl";
 import { useCreateOrderMutation, useUploadPaymentDocMutation } from "@/redux/features/ordersApi";
 import { useGetUserQuery } from "@/redux/features/auth/authApi";
@@ -194,7 +195,7 @@ const useOrderCheckout = () => {
           return {
             good: goodId,
             quantity,
-            title: item?.title,
+            title: productTitle(item, locale),
           };
         })
       );

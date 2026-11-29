@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useDispatch, useSelector } from 'react-redux';
 import { useTranslations } from 'next-intl';
 import { useParams } from 'next/navigation';
+import { productTitle } from '@/utils/product-text';
 // internal
 import useCartInfo from '@/hooks/use-cart-info';
 import empty_cart_img from '@assets/img/product/cartmini/empty-cart.png';
@@ -57,7 +58,7 @@ const handleCloseCartMini = () => {
   return (
     <Link href={`/${locale}/product/${slugify(item.title)}-${productId}`}>
       <div style={{ width: '70px', height: '70px', position: 'relative' }}>
-        <BlurImage image={productImage} alt={item.title || 'product img'} />
+        <BlurImage image={productImage} alt={productTitle(item, locale) || 'product img'} />
       </div>
     </Link>
   );
@@ -66,7 +67,7 @@ const handleCloseCartMini = () => {
                   </div>
                   <div className="cartmini__content">
                     <h5 className="cartmini__title">
-                      <Link href={`/${locale}/product/${slugify(item.title)}-${getProductId(item)}`}>{item.title}</Link>
+                      <Link href={`/${locale}/product/${slugify(item.title)}-${getProductId(item)}`}>{productTitle(item, locale)}</Link>
                     </h5>
                     {/*
                       Счётчик и цена в одну строку: так блок товара укладывается

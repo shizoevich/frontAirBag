@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { useEffect } from "react";
 import { useSelector } from "react-redux";
 import { useParams, useRouter } from "next/navigation";
+import { productTitle } from '@/utils/product-text';
 import { useTranslations } from 'next-intl';
 import Cookies from "js-cookie";
 import Link from "next/link";
@@ -326,7 +327,7 @@ const OrderCheckoutArea = () => {
                           {cart_products.map((item, index) => (
                             <li key={item._id || item.id || index} className="tp-order-info-list-desc">
                               <p>
-                                {item.title} <span style={{ color: '#de8043', fontWeight: 600, whiteSpace: 'nowrap' }}>×{item.orderQuantity} шт</span>
+                                {productTitle(item, locale)} <span style={{ color: '#de8043', fontWeight: 600, whiteSpace: 'nowrap' }}>×{item.orderQuantity} шт</span>
                               </p>
                               <span>₴{((Number(item.price_minor || 0) / 100) * item.orderQuantity).toFixed(2)}</span>
                             </li>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslations, useLocale } from 'next-intl';
 import { useLocalizedLink } from '@/utils/localeLink';
+import { productTitle } from '@/utils/product-text';
 // internal
 import { Cart, QuickView } from "@/svg";
 import { handleProductModal } from "@/redux/features/productModalSlice";
@@ -30,6 +31,8 @@ const ProductItem = ({ product }) => {
   const dispatch = useDispatch();
   
   const { id, category, title, price_minor, images, residue, imageURLs } = product || {};
+  // title (RemOnline) — только для адреса страницы; показываем перевод.
+  const displayTitle = productTitle(product, locale);
 
   useEffect(() => {
     setIsClient(true);
@@ -184,7 +187,7 @@ const handleClick = (event) => {
           >
             <BlurImage 
               image={shownImage}
-              alt={title || "product image"}
+              alt={displayTitle || "product image"}
             />
             {/* Полоски: сообщают, что фото несколько, и показывают, какое открыто.
                 Видны и на десктопе, и на телефоне.
@@ -302,7 +305,7 @@ const handleClick = (event) => {
             WebkitBoxOrient: 'vertical',
             lineHeight: '24px'
           }}>
-            <Link href={`/${locale}/product/${slugify(title)}-${id}`}>{title}</Link>
+            <Link href={`/${locale}/product/${slugify(title)}-${id}`}>{displayTitle}</Link>
           </h3>
         </div>
         <div className="d-flex flex-column gap-2">
