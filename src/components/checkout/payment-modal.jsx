@@ -14,7 +14,7 @@ const PaymentModal = ({
   onClose,
   iframeUrl,
   orderId: orderIdProp,
-  title = 'Payment',
+  title,
   onPaymentResult,
   // Мини-апп: страница Monobank открыта снаружи, здесь — ожидание с опросом заказа
   external = false,
@@ -22,6 +22,7 @@ const PaymentModal = ({
   const router = useRouter();
   const { locale } = useParams();
   const t = useTranslations('Payments');
+  const tc = useTranslations('Checkout');
   const dispatch = useDispatch();
   const handledSuccessRef = React.useRef(false);
   const hasConfirmedRef = React.useRef(false);
@@ -271,7 +272,7 @@ const PaymentModal = ({
             type="button"
             className="tp-btn tp-btn-border"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={t('close')}
             style={{ padding: '6px 10px' }}
           >
             ✕
@@ -292,7 +293,7 @@ const PaymentModal = ({
             </div>
           ) : iframeUrl ? (
             <iframe
-              title="payment"
+              title={tc('monobank_payment_iframe_title')}
               src={iframeUrl}
               allow="payment *"
               style={{
@@ -303,7 +304,7 @@ const PaymentModal = ({
               }}
             />
           ) : (
-            <div style={{ padding: 24 }}>Loading payment...</div>
+            <div style={{ padding: 24 }}>{t('loading_payment')}</div>
           )}
         </div>
 
@@ -319,11 +320,11 @@ const PaymentModal = ({
         >
           {iframeUrl && (
             <a className="tp-btn tp-btn-2" href={iframeUrl} target="_blank" rel="noreferrer">
-              Open in new tab
+              {t('open_in_new_tab')}
             </a>
           )}
           <button type="button" className="tp-btn tp-btn-border" onClick={onClose}>
-            Close
+            {t('close')}
           </button>
         </div>
       </div>

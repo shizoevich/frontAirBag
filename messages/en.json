@@ -741,7 +741,10 @@
     "upload_invalid_type": "Only images or PDF are allowed",
     "upload_too_large": "File is too large (max 10 MB)",
     "replace_file": "Replace",
-    "remove_file": "Remove"
+    "remove_file": "Remove",
+    "order_created": "Order placed successfully!",
+    "order_created_go_to_payment": "Order created. Proceed to payment.",
+    "payment_doc_upload_failed": "Order #{orderId} was created, but the payment document failed to upload. Please contact us and send the receipt."
   },
   "CheckoutValidation": {
     "first_name_required": "First name is required",
@@ -834,7 +837,10 @@
     "err_BANK_UNAVAILABLE": "Bank is temporarily unavailable. Please try again later",
     "webapp_waiting_title": "Waiting for payment…",
     "webapp_waiting_text": "The payment page opened in your browser. Pay there and come back to Telegram — the order status updates by itself.",
-    "webapp_open_payment_again": "Open the payment page again"
+    "webapp_open_payment_again": "Open the payment page again",
+    "loading_payment": "Loading payment…",
+    "open_in_new_tab": "Open in new tab",
+    "close": "Close"
   },
   "Terms": {
     "metaTitle": "Terms and Conditions - AirBag",

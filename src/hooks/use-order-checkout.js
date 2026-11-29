@@ -89,6 +89,7 @@ export const buildCheckoutSchema = (t) =>
   });
 
 const useOrderCheckout = () => {
+  const t = useTranslations("Checkout");
   const tv = useTranslations("CheckoutValidation");
   const checkoutSchema = buildCheckoutSchema(tv);
   const [shippingCost, setShippingCost] = useState(0);
@@ -275,10 +276,7 @@ const useOrderCheckout = () => {
           bankTransferFile
         );
         if (!uploaded) {
-          notifyError(
-            `Замовлення №${result.id} створено, але документ про оплату не завантажився. ` +
-            `Будь ласка, зв'яжіться з нами і надішліть квитанцію.`
-          );
+          notifyError(t("payment_doc_upload_failed", { orderId: result.id }));
         }
       }
 
@@ -286,9 +284,9 @@ const useOrderCheckout = () => {
       // Clearing immediately makes the checkout totals show 0 while payment iframe is open.
       if (paymentMethod !== 'pay_now') {
         dispatch(clearCart());
-        notifySuccess("Заказ успешно создан!");
+        notifySuccess(t("order_created"));
       } else {
-        notifySuccess("Заказ создан. Перейдите к оплате.");
+        notifySuccess(t("order_created_go_to_payment"));
       }
       
       // Сохраняем информацию о заказе в sessionStorage для отображения на странице успеха
