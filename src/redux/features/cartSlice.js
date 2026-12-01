@@ -1,9 +1,29 @@
 import { createSlice } from "@reduxjs/toolkit";
 import { getLocalStorage, setLocalStorage } from "@/utils/localstorage";
 import { notifyError, notifySuccess } from "@/utils/toast";
+import {
+  CART_STORAGE_KEY, fromStoredCart, reconcileCart, toStoredCart,
+} from "@/utils/cart-sync";
+
+/**
+ * Состояние сверки корзины с сервером (AD-108):
+ * - `loading` — корзина прочитана из localStorage, там только id и количество,
+ *   данных товаров ещё нет — показывать нечего;
+ * - `ready` — данные товаров получены (или корзина пуста);
+ * - `failed` — первая сверка не удалась, данных товаров нет.
+ * Повторные сверки статус не сбрасывают: на экране остаются последние данные.
+ */
+export const CART_STATUS = { loading: "loading", ready: "ready", failed: "failed" };
+
+// В localStorage — только id и количество, данные товара приезжают с сервера.
+const persistCart = (state) => {
+  setLocalStorage(CART_STORAGE_KEY, toStoredCart(state.cart_products));
+};
 
 const initialState = {
   cart_products: [],
+  cartLoaded: false,
+  cartStatus: CART_STATUS.loading,
   orderQuantity: 1,
   cartMiniOpen:false,
 };
@@ -53,7 +73,7 @@ export const cartSlice = createSlice({
           notifyError(`В корзине уже ${item.orderQuantity} шт. Доступно всего ${availableQuantity} шт.`);
         }
       }
-      setLocalStorage("cart_products", state.cart_products);
+      persistCart(state);
     },
     increment: (state, { payload }) => {
       state.orderQuantity = state.orderQuantity + 1;
@@ -84,7 +104,7 @@ export const cartSlice = createSlice({
         }
         return { ...item };
       });
-      setLocalStorage("cart_products", state.cart_products);
+      persistCart(state);
     },
     setCartQuantity: (state, { payload }) => {
       // Устанавливает точное количество товара в корзине (ручной ввод)
@@ -112,7 +132,7 @@ export const cartSlice = createSlice({
         }
         return { ...item, orderQuantity: requested };
       });
-      setLocalStorage("cart_products", state.cart_products);
+      persistCart(state);
     },
     quantityDecrement: (state, { payload }) => {
       const productId = payload.id || payload._id;
@@ -128,7 +148,7 @@ export const cartSlice = createSlice({
         }
         return { ...item };
       });
-      setLocalStorage("cart_products", state.cart_products);
+      persistCart(state);
     },
     remove_product: (state, { payload }) => {
       const productId = payload.id;
@@ -136,18 +156,39 @@ export const cartSlice = createSlice({
         const itemId = item.id || item._id;
         return itemId !== productId;
       });
-      setLocalStorage("cart_products", state.cart_products);
+      persistCart(state);
       notifyError(`${payload.title} Remove from cart`);
     },
-    get_cart_products: (state, action) => {
-      state.cart_products = getLocalStorage("cart_products");
+    // Читает корзину из localStorage один раз за жизнь вкладки: store живёт
+    // дольше страницы, и повторное чтение при каждом переходе затирало бы уже
+    // полученные данные товаров голыми id.
+    get_cart_products: (state) => {
+      if (state.cartLoaded) return;
+      state.cartLoaded = true;
+      state.cart_products = fromStoredCart(getLocalStorage(CART_STORAGE_KEY));
+      state.cartStatus = state.cart_products.length ? CART_STATUS.loading : CART_STATUS.ready;
+      // Переписываем старый формат (полная копия товара) в новый сразу.
+      persistCart(state);
+    },
+    // Свежие данные товаров с сервера: правила — в reconcileCart.
+    sync_cart_products: (state, { payload }) => {
+      const { ids, goods } = payload;
+      state.cart_products = reconcileCart(state.cart_products, ids, goods).items;
+      state.cartStatus = CART_STATUS.ready;
+      persistCart(state);
+    },
+    cart_sync_failed: (state) => {
+      if (state.cartStatus === CART_STATUS.loading) {
+        state.cartStatus = CART_STATUS.failed;
+      }
     },
     initialOrderQuantity: (state, { payload }) => {
       state.orderQuantity = 1;
     },
     clearCart:(state) => {
       state.cart_products = [];
-      setLocalStorage("cart_products", state.cart_products);
+      state.cartStatus = CART_STATUS.ready;
+      persistCart(state);
     },
     openCartMini:(state,{payload}) => {
       state.cartMiniOpen = true
@@ -164,6 +205,8 @@ export const {
   decrement,
   setQuantity,
   get_cart_products,
+  sync_cart_products,
+  cart_sync_failed,
   remove_product,
   quantityIncrement,
   quantityDecrement,

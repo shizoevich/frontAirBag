@@ -11,6 +11,7 @@ import QuantityInput from "@/components/common/quantity-input";
 import { remove_product, setCartQuantity } from "@/redux/features/cartSlice";
 import { getProductImage, getProductId } from "@/utils/image-utils";
 import { slugify } from "@/utils/slugify";
+import CartOutOfStock from "./cart-out-of-stock";
 
 const CartItem = ({product}) => {
   const { title, price_minor, category, status, orderQuantity = 0, residue } = product || {};
@@ -50,6 +51,7 @@ const CartItem = ({product}) => {
       {/* title */}
       <td className="tp-cart-title">
         <Link href={`/${locale}/product/${slugify(title)}-${productId}`}>{displayTitle}</Link>
+        <CartOutOfStock product={product} />
       </td>
       {/* price */}
       <td className="tp-cart-price">

@@ -22,10 +22,15 @@ import useTelegramWebApp from "@/hooks/use-telegram-webapp";
 import { openExternalLink } from "@/utils/telegram";
 import { notifyError, notifyInfo } from '@/utils/toast';
 import { resolveMonobankPageUrl } from '@/utils/monobank-url';
+import { isCartItemUnavailable } from '@/utils/cart-sync';
+import { CART_STATUS } from '@/redux/features/cartSlice';
+import CartSyncGate from '@/components/cart-components/cart-sync-gate';
+import CartOutOfStock from '@/components/cart-components/cart-out-of-stock';
 
 const OrderCheckoutArea = () => {
   const t = useTranslations('Checkout');
   const tv = useTranslations('CheckoutValidation');
+  const tCart = useTranslations('Cart');
   const router = useRouter();
   const { locale } = useParams();
   
@@ -105,8 +110,13 @@ const OrderCheckoutArea = () => {
     return null;
   }, [accessToken]);
   
-  const { cart_products } = useSelector((state) => state.cart);
+  const { cart_products, cartStatus } = useSelector((state) => state.cart);
   const { quantity } = useCartInfo();
+
+  // Заказ не оформить, пока нет свежих данных товаров или в корзине есть
+  // товар, которого нет в наличии (AD-108).
+  const hasUnavailableItems = cart_products.some(isCartItemUnavailable);
+  const cartBlocked = cartStatus !== CART_STATUS.ready || hasUnavailableItems;
 
   const showPaymentFrame = paymentMethod === "pay_now" && (isCreatingPayment || !!monoPageUrl);
 
@@ -315,6 +325,7 @@ const OrderCheckoutArea = () => {
                     <div className="tp-checkout-place white-bg">
                       <h3 className="tp-checkout-place-title">{t('your_order')}</h3>
 
+                      <CartSyncGate>
                       <div className="tp-order-info-list">
                         <ul>
                           {/* Header */}
@@ -328,6 +339,7 @@ const OrderCheckoutArea = () => {
                             <li key={item._id || item.id || index} className="tp-order-info-list-desc">
                               <p>
                                 {productTitle(item, locale)} <span style={{ color: '#de8043', fontWeight: 600, whiteSpace: 'nowrap' }}>×{item.orderQuantity} шт</span>
+                                <CartOutOfStock product={item} />
                               </p>
                               <span>₴{((Number(item.price_minor || 0) / 100) * item.orderQuantity).toFixed(2)}</span>
                             </li>
@@ -415,6 +427,7 @@ const OrderCheckoutArea = () => {
                           </li>
                         </ul>
                       </div>
+                      </CartSyncGate>
 
                        {/* Payment Method Selection */}
                        <div className="tp-checkout-payment">
@@ -485,12 +498,16 @@ const OrderCheckoutArea = () => {
                         </div>
                        </div>
 
+                       {hasUnavailableItems && (
+                         <p className="cart-out-of-stock-note">{tCart('unavailableBlocksCheckout')}</p>
+                       )}
+
                        {paymentMethod === 'cash_on_delivery' && (
                          <div className="tp-checkout-btn-wrapper">
                            <button
                              type="submit"
                              className="tp-checkout-btn w-100"
-                             disabled={isCheckoutSubmit}
+                             disabled={isCheckoutSubmit || cartBlocked}
                            >
                              {isCheckoutSubmit ? t('processing') : t('place_order')}
                            </button>
@@ -502,7 +519,7 @@ const OrderCheckoutArea = () => {
                            <button
                              type="submit"
                              className="tp-checkout-btn w-100"
-                             disabled={isCheckoutSubmit || !bankTransferFile}
+                             disabled={isCheckoutSubmit || cartBlocked || !bankTransferFile}
                            >
                              {isCheckoutSubmit ? t('processing') : t('place_order')}
                            </button>
@@ -530,7 +547,7 @@ const OrderCheckoutArea = () => {
                                   <button
                                     type="button"
                                     className="monopay-btn monopay-btn--dark monopay-btn--corners-rounded monopay-btn--pay monopay-btn--with-text"
-                                    disabled={isCheckoutSubmit || isCreatingPayment}
+                                    disabled={isCheckoutSubmit || isCreatingPayment || cartBlocked}
                                     onClick={async () => {
                                       if (monoPageUrl) {
                                         if (isTelegramWebApp) openExternalLink(monoPageUrl);

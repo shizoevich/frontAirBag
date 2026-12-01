@@ -5,7 +5,6 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import * as Yup from "yup";
 import { useDispatch, useSelector } from "react-redux";
 import { useRouter, useParams } from "next/navigation";
-import { productTitle } from '@/utils/product-text';
 import { useTranslations } from "next-intl";
 import { useCreateOrderMutation, useUploadPaymentDocMutation } from "@/redux/features/ordersApi";
 import { useGetUserQuery } from "@/redux/features/auth/authApi";
@@ -16,43 +15,8 @@ import { clearCart } from "@/redux/features/cartSlice";
 import { notifySuccess, notifyError } from "@/utils/toast";
 import { uploadPaymentDocWithRetry } from "@/utils/upload-payment-doc";
 import { getAuth } from "@/utils/authStorage";
-
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
-
-async function fetchGoodIdBy(paramName, paramValue) {
-  if (!API_BASE_URL) return null;
-  if (paramValue === undefined || paramValue === null || paramValue === "") return null;
-
-  const url = `${API_BASE_URL}/goods/?${paramName}=${encodeURIComponent(paramValue)}`;
-  const res = await fetch(url, {
-    method: "GET",
-    headers: {
-      Accept: "application/json",
-    },
-  });
-  if (!res.ok) return null;
-  const data = await res.json();
-  const good = data?.results?.[0];
-  return good?.id ?? null;
-}
-
-async function resolveCartItemGoodId(item) {
-  // Prefer internal PK when present.
-  const direct = Number(item?.id ?? item?._id);
-  if (Number.isFinite(direct) && direct > 0) {
-    // Verify it exists to avoid “Invalid pk” at order creation.
-    const byId = await fetchGoodIdBy("id", direct);
-    if (byId) return byId;
-  }
-
-  const remonline = Number(item?.id_remonline);
-  if (Number.isFinite(remonline) && remonline > 0) {
-    const byRem = await fetchGoodIdBy("id_remonline", remonline);
-    if (byRem) return byRem;
-  }
-
-  return null;
-}
+import { isCartItemUnavailable } from "@/utils/cart-sync";
+import useCartRefresh from "@/hooks/use-cart-refresh";
 
 function getRemonlineId(client) {
   if (!client) return null;
@@ -92,6 +56,8 @@ export const buildCheckoutSchema = (t) =>
 const useOrderCheckout = () => {
   const t = useTranslations("Checkout");
   const tv = useTranslations("CheckoutValidation");
+  const tCart = useTranslations("Cart");
+  const refreshCartGoods = useCartRefresh();
   const checkoutSchema = buildCheckoutSchema(tv);
   const [shippingCost, setShippingCost] = useState(0);
   const [discountAmount, setDiscountAmount] = useState(0);
@@ -188,24 +154,25 @@ const useOrderCheckout = () => {
         ? `${data.city}, ${data.warehouse}`
         : "";
       
-      // Resolve Good PKs for cart items (prevents backend: Invalid pk ".." - object does not exist)
-      const resolvedItems = await Promise.all(
-        cart_products.map(async (item) => {
-          const goodId = await resolveCartItemGoodId(item);
-          const quantity = Number(item?.orderQuantity ?? 0);
-          return {
-            good: goodId,
-            quantity,
-            title: productTitle(item, locale),
-          };
-        })
-      );
-
-      const invalid = resolvedItems.find((it) => !it.good || !Number.isFinite(it.quantity) || it.quantity <= 0);
-      if (invalid) {
-        // Most common case: stale cart item id that doesn't exist in backend.
-        const name = invalid?.title || "товар";
-        throw new Error(`Товар "${name}" не найден в базе. Удалите его из корзины и добавьте заново.`);
+      // Перед заказом сверяем корзину с сервером (AD-108): бэкенд считает заказ
+      // по текущим цене и остатку, и покупатель должен увидеть ту же сумму,
+      // что заплатит. Если что-то поменялось — заказ не создаём, а показываем
+      // обновлённую корзину.
+      const cartCheck = await refreshCartGoods();
+      if (!cartCheck) {
+        notifyError(tCart("loadFailed"));
+        return;
+      }
+      if (cartCheck.items.length === 0) {
+        return;
+      }
+      if (cartCheck.items.some(isCartItemUnavailable)) {
+        notifyError(tCart("unavailableBlocksCheckout"));
+        return;
+      }
+      if (cartCheck.removed.length || cartCheck.reduced.length || cartCheck.repriced.length) {
+        notifyError(tCart("cartChanged"));
+        return;
       }
 
       const orderData = {
@@ -215,7 +182,7 @@ const useOrderCheckout = () => {
         nova_post_address: novaPostAddress,
         prepayment: paymentMethod === "pay_now",
         bank_transfer: paymentMethod === "bank_transfer",
-        items: resolvedItems.map(({ good, quantity }) => ({ good, quantity })),
+        items: cartCheck.items.map((item) => ({ good: item.id, quantity: item.orderQuantity })),
       };
 
       // After first order, persist user-entered checkout fields into the Client profile.
