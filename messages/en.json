@@ -101,7 +101,13 @@
     "clearCart": "Clear Cart",
     "proceedToCheckout": "Proceed to Checkout",
     "quantityMin": "Minimum quantity: {min}",
-    "quantityMax": "Only {max} pcs. available!"
+    "quantityMax": "Only {max} pcs. available!",
+    "outOfStock": "Out of stock",
+    "removedFromCatalog": "{count, plural, one {An item is no longer in the catalog — we removed it from your cart} other {Some items are no longer in the catalog — we removed them from your cart}}",
+    "quantityReduced": "“{title}”: only {max} pcs. in stock — the quantity in your cart was reduced",
+    "unavailableBlocksCheckout": "Remove out-of-stock items from your cart to place the order",
+    "cartChanged": "Your cart has been updated — please review your order",
+    "loadFailed": "Couldn't load your cart. Please refresh the page"
   },
   "HeaderSearchForm": {
     "placeholder": "Search for products..."

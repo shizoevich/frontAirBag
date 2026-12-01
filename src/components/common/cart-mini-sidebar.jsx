@@ -14,6 +14,8 @@ import QuantityInput from '@/components/common/quantity-input';
 import { clearCart, closeCartMini, remove_product, setCartQuantity } from '@/redux/features/cartSlice';
 import { getProductImage, getProductId } from '@/utils/image-utils';
 import { slugify } from '@/utils/slugify';
+import CartSyncGate from '@/components/cart-components/cart-sync-gate';
+import CartOutOfStock from '@/components/cart-components/cart-out-of-stock';
 
 const CartMiniSidebar = () => {
   const { cart_products, cartMiniOpen } = useSelector((state) => state.cart);
@@ -46,7 +48,7 @@ const handleCloseCartMini = () => {
                 </button>
               </div>
             </div>
-            {cart_products.length > 0 && <div className="cartmini__widget">
+            {cart_products.length > 0 && <CartSyncGate><div className="cartmini__widget">
               {cart_products.map((item,i) => (
                 <div key={i} className="cartmini__widget-item">
                   <div className="cartmini__thumb">
@@ -69,6 +71,7 @@ const handleCloseCartMini = () => {
                     <h5 className="cartmini__title">
                       <Link href={`/${locale}/product/${slugify(item.title)}-${getProductId(item)}`}>{productTitle(item, locale)}</Link>
                     </h5>
+                    <CartOutOfStock product={item} />
                     {/*
                       Счётчик и цена в одну строку: так блок товара укладывается
                       в высоту картинки. Раньше цена и счётчик шли друг под
@@ -86,7 +89,7 @@ const handleCloseCartMini = () => {
                   <a onClick={() => handleRemovePrd({ title: item.title, id: item.id || item._id })} className="cartmini__del cursor-pointer"><i className="fa-regular fa-xmark"></i></a>
                 </div>
               ))}
-            </div>}
+            </div></CartSyncGate>}
             {/* if no item in cart */}
             {cart_products.length === 0 && <div className="cartmini__empty text-center">
               <Image src={empty_cart_img} alt="empty-cart-img" />

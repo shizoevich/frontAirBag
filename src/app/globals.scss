@@ -849,6 +849,13 @@ button.tp-cat-chip__arrow:hover {
   transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
 }
 
+/* Заблокирована: идёт отправка или в корзине товар без остатка (AD-108). */
+.monopay-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
 .monopay-btn--icons {
   display: flex;
   align-items: center;
@@ -903,4 +910,31 @@ button.tp-cat-chip__arrow:hover {
     white-space: normal;
     text-align: center;
   }
+}
+
+/* ── Корзина: сверка с сервером и товар без остатка (AD-108) ───────────── */
+
+/* Пока не пришли данные товаров корзины или сервер не ответил. */
+.cart-sync-gate {
+  display: flex;
+  justify-content: center;
+  padding: 40px 0;
+  text-align: center;
+}
+
+/* Пометка у товара корзины с нулевым остатком. */
+.cart-out-of-stock {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #dc2626;
+}
+
+/* Почему кнопка оформления неактивна. */
+.cart-out-of-stock-note {
+  margin: 16px 0 0;
+  font-size: 14px;
+  color: #dc2626;
+  text-align: center;
 }
