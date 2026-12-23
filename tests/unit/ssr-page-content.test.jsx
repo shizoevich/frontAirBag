@@ -41,6 +41,8 @@ vi.mock('@/redux/features/cartSlice', () => ({
   get_cart_products: () => ({ type: 'cart/get' }),
   initialOrderQuantity: () => ({ type: 'cart/qty' }),
 }));
+// Обновление корзины с сервера (AD-108) проверяет cart-refresh.test.jsx.
+vi.mock('@/hooks/use-cart-refresh', () => ({ default: () => vi.fn() }));
 vi.mock('@/redux/features/compareSlice', () => ({
   get_compare_products: () => ({ type: 'compare/get' }),
 }));
