@@ -36,8 +36,9 @@ test.describe('Scenario 12: card payment from the WebApp', () => {
     }
     await page.locator('label[for="pay_now"]').click();
 
-    // Нашей кнопки Google Pay в мини-аппе нет
-    await expect(page.locator('#gpay-button-online-api-id, [aria-label*="Google Pay"], .gpay-button')).toHaveCount(0);
+    // Нашей кнопки Google Pay в мини-аппе нет. Значок «Google Pay» внутри кнопки
+    // mono Pay (AD-102) — не она: ищем только кнопку библиотеки Google.
+    await expect(page.locator('#gpay-button-online-api-id, .gpay-button')).toHaveCount(0);
 
     const created = page.waitForResponse(
       (res) => res.url().includes('/api/v2/payments/create/') && res.request().method() === 'POST',

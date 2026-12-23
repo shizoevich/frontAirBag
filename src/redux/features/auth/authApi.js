@@ -1,5 +1,5 @@
 import { apiSlice } from "@/redux/api/apiSlice";
-import { userLoggedIn, userLoggedOut } from "./authSlice";
+import { authCheckCompleted, userLoggedIn, userLoggedOut } from "./authSlice";
 import { setAuth, updateAuth, removeAuth, getAuth } from "@/utils/authStorage";
 import { decodeJWT, getUserIdFromToken } from "@/utils/jwtDecode";
 import Cookies from "js-cookie";
@@ -175,10 +175,13 @@ export const authApi = apiSlice.injectEndpoints({
 
           const mergedUser = mergeAuthUsers(existing?.user || null, result.data);
           
-          // Обновляем данные пользователя в store с сохранением токена
+          // Обновляем данные пользователя в store. Токен берём из хранилища, а если
+          // его там нет — не трогаем: в WebView Telegram Desktop хранилище не
+          // пишется, токен живёт только в Redux, и `null` здесь разлогинивал
+          // клиента сразу после входа по Telegram — кабинет уводил на /login.
           dispatch(
             userLoggedIn({
-              accessToken: existing?.accessToken || null, // Сохраняем токен
+              ...(existing?.accessToken ? { accessToken: existing.accessToken } : {}),
               user: mergedUser,
             })
           );
@@ -487,6 +490,12 @@ export const authApi = apiSlice.injectEndpoints({
           // 404 telegram_unknown или протухший initData: остаёмся анонимом,
           // каталог и корзина открыты, тост не нужен (ADR-0021).
           console.info('Telegram auth: no account for this Telegram', error?.error?.status ?? error?.status);
+        } finally {
+          // Проверка сессии при загрузке закончена — строго ПОСЛЕ того, как вход
+          // применён. Отмечать её параллельно, по unwrap() в useAuthCheck, нельзя:
+          // тот успевал раньше, AuthGuard видел «проверено, токена нет» и уводил
+          // на /login уже вошедшего клиента (AD-110, Telegram Desktop без хранилища).
+          dispatch(authCheckCompleted());
         }
       },
     }),

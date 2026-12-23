@@ -3,6 +3,25 @@
 @import '~react-modal-video/scss/modal-video.scss';
 @import '../../public/assets/scss/main.scss';
 
+/* ===== AD-110: крутилка входа по Telegram в мини-аппе =====
+   Класс tg-auth-pending ставит скрипт в src/app/[locale]/layout.jsx до первой
+   отрисовки, снимает useAuthCheck. На сайте класса нет — страница видна сразу. */
+.tg-auth-loader {
+  display: none;
+}
+html.tg-auth-pending .tg-auth-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+}
+html.tg-auth-pending #wrapper {
+  visibility: hidden;
+}
+
 /* ===== CHIP STYLES FOR CATALOG DROPDOWN ===== */
 .tp-cat-chips-row {
   display: flex;
