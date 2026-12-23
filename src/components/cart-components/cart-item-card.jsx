@@ -11,6 +11,7 @@ import QuantityInput from '@/components/common/quantity-input';
 import { remove_product, setCartQuantity } from '@/redux/features/cartSlice';
 import { getProductImage, getProductId } from '@/utils/image-utils';
 import { slugify } from '@/utils/slugify';
+import CartOutOfStock from './cart-out-of-stock';
 
 /**
  * Товар корзины на узком экране.
@@ -43,6 +44,7 @@ const CartItemCard = ({ product }) => {
 
       <div className="tp-cart-card-body">
         <Link href={href} className="tp-cart-card-title">{displayTitle}</Link>
+        <CartOutOfStock product={product} />
 
         <span className="tp-cart-card-unit">
           {unitPrice.toFixed(2)}₴

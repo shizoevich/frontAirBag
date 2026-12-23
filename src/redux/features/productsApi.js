@@ -110,6 +110,15 @@ export const productsApi = apiSlice.injectEndpoints({
         },
       }),
 
+      // Свежие данные товаров корзины по внутренним id (AD-108). Корзина хранит
+      // только id и количество, остальное берёт отсюда. Не больше 100 id за
+      // запрос — это потолок страницы API; разбивку делает refreshCart.
+      getCartGoods: builder.query({
+        query: (ids) => `/goods/?id__in=${ids.join(',')}&limit=${ids.length}`,
+        transformResponse: (response) => response.results || [],
+        keepUnusedDataFor: 0,
+      }),
+
           // Получение всех товаров без лимита (для фильтров)
     getAllProductsNoLimit: builder.query({
       query: () => '/goods/',
