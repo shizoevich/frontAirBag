@@ -1,41 +1,17 @@
 import { createSlice } from "@reduxjs/toolkit";
 import Cookies from "js-cookie";
-import { getAuth } from "@/utils/authStorage";
 
-// Источник правды — localStorage; cookie лишь зеркало для тех окружений, где
-// localStorage недоступен. Гостей больше нет (ADR-0021): состояние — либо
-// сессия аккаунта, либо аноним.
-const getUserFromStorage = () => {
-  try {
-    const localStorageData = getAuth();
-    if (localStorageData && localStorageData.accessToken) {
-      return {
-        accessToken: localStorageData.accessToken,
-        user: localStorageData.user || null,
-      };
-    }
-
-    const userInfo = Cookies.get('userInfo');
-    if (userInfo) {
-      const parsedInfo = JSON.parse(userInfo);
-      if (parsedInfo?.accessToken) {
-        return {
-          accessToken: parsedInfo.accessToken,
-          user: parsedInfo.user || null,
-        };
-      }
-    }
-  } catch (error) {
-    console.error('Error parsing user info from storage:', error);
-  }
-
-  return {
-    accessToken: null,
-    user: null,
-  };
-};
-
-const initialState = getUserFromStorage();
+// Гостей нет (ADR-0021): состояние — либо сессия аккаунта, либо аноним.
+//
+// Стор стартует анонимом и в браузере: так же, как его видит сервер, иначе
+// гидратация не сходится (шапка «Вхід» с сервера против «Мій профіль» в браузере)
+// и React перерисовывает страницу целиком (AD-110). Сессию из хранилища сразу
+// после гидратации восстанавливают AuthInitializer и useAuthCheck; запросы к API
+// берут токен из хранилища сами (apiSlice → resolveBestAccessToken).
+//
+// `authChecked` — восстановление сессии при загрузке завершено (см. useAuthCheck):
+// до этого «токена нет» ещё не значит «аноним» — в мини-аппе идёт вход по Telegram.
+const initialState = { accessToken: null, user: null, authChecked: false };
 
 const authSlice = createSlice({
   name: "auth",
@@ -49,6 +25,9 @@ const authSlice = createSlice({
       if (payload.user !== undefined) {
         state.user = payload.user;
       }
+    },
+    authCheckCompleted: (state) => {
+      state.authChecked = true;
     },
     userLoggedOut: (state) => {
       state.accessToken = null;
@@ -65,5 +44,5 @@ const authSlice = createSlice({
   },
 });
 
-export const { userLoggedIn, userLoggedOut } = authSlice.actions;
+export const { userLoggedIn, userLoggedOut, authCheckCompleted } = authSlice.actions;
 export default authSlice.reducer;

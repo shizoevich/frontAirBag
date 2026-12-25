@@ -46,6 +46,16 @@ export async function injectTelegramWebApp(
             selectionChanged: () => {},
           },
       };
+      // Настоящий Telegram открывает мини-апп с `#tgWebAppData=…` в адресе, а SDK
+      // кладёт копию в sessionStorage. По этому признаку сайт ещё до React решает,
+      // что он в мини-аппе, и прячет страницу под крутилку до входа (AD-110).
+      try {
+        sessionStorage.setItem('__telegram__initParams', JSON.stringify({
+          tgWebAppData: initData, tgWebAppVersion: '7.0', tgWebAppPlatform: 'android',
+        }));
+      } catch {
+        // хранилище недоступно — как в WebView Telegram Desktop
+      }
       const telegram = {};
       Object.defineProperty(telegram, 'WebApp', { value: fakeWebApp, writable: false, configurable: false });
       Object.defineProperty(window, 'Telegram', { value: telegram, writable: false, configurable: false });

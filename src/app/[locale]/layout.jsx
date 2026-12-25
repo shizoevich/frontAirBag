@@ -207,6 +207,19 @@ const websiteJsonLd = {
   },
 };
 
+// Мини-апп открыт без сессии → вход по Telegram ещё впереди, и страницу до него
+// показывать нельзя: иначе клиент сначала видит её анонимной, потом крутилку
+// (AD-110). Решить это нужно до первой отрисовки, то есть синхронно, ещё до React:
+// HTML с сервера одинаков для сайта и мини-аппа. Признак запуска из Telegram —
+// `#tgWebAppData=…` в адресе; после переходов внутри мини-аппа SDK держит его
+// копию в sessionStorage. Есть ли сохранённая сессия, здесь не проверяем — это
+// решает только useAuthCheck и сразу снимает класс (TG_AUTH_PENDING_CLASS).
+const tgAuthPendingScript = `(function(){try{
+  var tg = location.hash.indexOf('tgWebAppData=') !== -1;
+  if (!tg) { var p = sessionStorage.getItem('__telegram__initParams'); tg = !!p && p.indexOf('tgWebAppData') !== -1; }
+  if (tg) document.documentElement.classList.add('tg-auth-pending');
+}catch(e){}})();`;
+
 // Root Layout Component
 export default async function RootLayout({ children, params }) {
   // Получаем текущую локаль из params (с await)
@@ -220,6 +233,7 @@ export default async function RootLayout({ children, params }) {
   return (
     <html lang={lang} suppressHydrationWarning={true}>
       <body className={`${body.variable} ${heading.variable} ${p.variable} ${jost.variable} ${roboto.variable} ${oregano.variable} ${charm.variable} ${montserrat.variable}`} suppressHydrationWarning={true}>
+        <script dangerouslySetInnerHTML={{ __html: tgAuthPendingScript }} />
         {/* Google Analytics 4 — loaded only in production to keep dev traffic out of reports */}
         {process.env.NODE_ENV === 'production' && GA_MEASUREMENT_ID && (
           <>

@@ -9,6 +9,7 @@ import { clearCart } from '@/redux/features/cartSlice';
 import CartCheckout from './cart-checkout';
 import CartItem from './cart-item';
 import CartItemCard from './cart-item-card';
+import CartSyncGate from './cart-sync-gate';
 
 const CartArea = () => {
   const { cart_products } = useSelector((state) => state.cart);
@@ -26,6 +27,7 @@ const CartArea = () => {
             </div>
           }
           {cart_products.length > 0 &&
+            <CartSyncGate>
             <div className="row">
               <div className="col-xl-9 col-lg-8">
                 <div className="tp-cart-list mb-25 mr-30">
@@ -84,6 +86,7 @@ const CartArea = () => {
                 <CartCheckout />
               </div>
             </div>
+            </CartSyncGate>
           }
         </div>
       </section>

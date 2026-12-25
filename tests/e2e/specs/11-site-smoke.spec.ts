@@ -103,10 +103,21 @@ test.describe('smoke', () => {
     } else report.push('profile edit: кнопка не найдена');
     // выход
     await visit(page, '');
-    // Выход: верхняя панель «Налаштування» → «Вийти»
-    await page.getByText(/налаштування|настройки|settings/i).first().click({ timeout: 10_000 });
-    await page.waitForTimeout(500);
-    await page.locator('.tp-setting-list-open a, .tp-setting-list-open button').filter({ hasText: /вийти|выйти|logout/i }).first().click({ timeout: 10_000 });
+    // Выход. На компьютере — верхняя панель «Налаштування» → «Вийти»; на телефоне
+    // верхней панели нет (d-none d-md-block), выход — в бургер-меню «Мій кабінет».
+    const LOGOUT = /вийти|вихід|выйти|logout/i;
+    const settings = page.locator('#tp-header-setting-toggle');
+    if (await settings.isVisible().catch(() => false)) {
+      await settings.click({ timeout: 10_000 });
+      await page.waitForTimeout(500);
+      await page.locator('.tp-setting-list-open a, .tp-setting-list-open button').filter({ hasText: LOGOUT }).first().click({ timeout: 10_000 });
+    } else {
+      await page.locator('.tp-offcanvas-open-btn').first().click({ timeout: 10_000 });
+      const cabinet = page.locator('.offcanvas__area li.has-dropdown', { has: page.locator('a', { hasText: LOGOUT }) }).first();
+      // Пункты бургер-меню Playwright считает перекрытыми (иконки, анимация) — шлём клик напрямую
+      await cabinet.locator('.dropdown-toggle-btn').first().dispatchEvent('click');
+      await cabinet.locator('.tp-submenu a', { hasText: LOGOUT }).first().dispatchEvent('click');
+    }
     await page.waitForTimeout(1500);
     report.push('after logout token=' + await page.evaluate(() => Boolean(JSON.parse(localStorage.getItem('userInfo') || '{}').accessToken)));
     console.log('AUTH\n' + report.join('\n'));

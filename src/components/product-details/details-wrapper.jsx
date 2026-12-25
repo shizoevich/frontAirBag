@@ -40,7 +40,8 @@ const DetailsWrapper = ({ productItem, handleImageActive, activeImg, detailsBott
       <div className="tp-product-details-category">
         <span>{category?.name}</span>
       </div>
-      <h3 className="tp-product-details-title">{title}</h3>
+      {/* h1 — заголовок страницы товара для поисковика (AD-110); размер задаёт класс */}
+      <h1 className="tp-product-details-title">{title}</h1>
 
       
       {/* stock notification */}
